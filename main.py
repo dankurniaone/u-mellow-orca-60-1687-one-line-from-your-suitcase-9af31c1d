@@ -17,8 +17,11 @@ def output_dirs():
 
 
 def main():
+    # Guard the bounty rules explicitly: exactly one line, 1-160 chars.
+    if "\n" in LINE or "\r" in LINE:
+        raise ValueError("entry must be a single line")
     if not 1 <= len(LINE) <= 160:
-        raise ValueError("entry line must be 1-160 characters")
+        raise ValueError(f"entry line must be 1-160 characters, got {len(LINE)}")
     last_error = None
     for directory in output_dirs():
         try:
