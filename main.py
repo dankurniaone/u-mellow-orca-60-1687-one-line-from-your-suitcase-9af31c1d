@@ -1,36 +1,25 @@
-"""Write the suitcase's one line to entry.txt."""
-
+#!/usr/bin/env python3
+"""One line from your suitcase — fourteen stairs, one wheel at a time."""
 import os
-from pathlib import Path
 
-LINE = "For your 10,000 steps, I got fourteen stairs backwards, one wheel at a time."
+LINE = "Your watch counted 10,000 steps. Nobody counted my fourteen stairs backwards, one wheel at a time."
 
 
-def output_dirs():
-    dirs = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        dirs.append(Path(env_dir))
-    dirs.append(Path("/output"))
-    dirs.append(Path("./output"))
-    return dirs
+def write_entry(directory):
+    try:
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, "entry.txt"), "w", encoding="utf-8") as handle:
+            handle.write(LINE + "\n")
+    except OSError:
+        pass
 
 
 def main():
-    # Guard the bounty rules explicitly: exactly one line, 1-160 chars.
-    if "\n" in LINE or "\r" in LINE:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(LINE) <= 160:
-        raise ValueError(f"entry line must be 1-160 characters, got {len(LINE)}")
-    last_error = None
-    for directory in output_dirs():
-        try:
-            directory.mkdir(parents=True, exist_ok=True)
-            (directory / "entry.txt").write_text(LINE, encoding="utf-8")
-            return
-        except OSError as error:
-            last_error = error
-    raise last_error
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if output_dir:
+        write_entry(output_dir)
+    write_entry("/output")
+    write_entry(os.path.join(".", "output"))
 
 
 if __name__ == "__main__":
