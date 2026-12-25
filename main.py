@@ -1,26 +1,42 @@
-#!/usr/bin/env python3
-"""One line from your suitcase — fourteen stairs, one wheel at a time."""
+"""One line from your suitcase after the trip.
+
+The suitcase has one grievance and states it plainly. This writes
+that line to entry.txt in the first output folder that accepts it:
+$MAKEFUN_OUTPUT_DIR, then /output, then ./output. Nothing to install.
+"""
+
 import os
 
-LINE = "Your watch counted 10,000 steps. Nobody counted my fourteen stairs backwards, one wheel at a time."
+LINE = (
+    "You dragged me down fourteen stairs backwards on one wheel, "
+    "then left me unopened by the door like I packed myself."
+)
 
 
-def write_entry(directory):
-    try:
-        os.makedirs(directory, exist_ok=True)
-        with open(os.path.join(directory, "entry.txt"), "w", encoding="utf-8") as handle:
-            handle.write(LINE + "\n")
-    except OSError:
-        pass
+def candidate_dirs():
+    """Output folders to try, best first."""
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        yield env_dir
+    yield "/output"
+    yield os.path.join(".", "output")
 
 
-def main():
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if output_dir:
-        write_entry(output_dir)
-    write_entry("/output")
-    write_entry(os.path.join(".", "output"))
+def write_entry():
+    """Write LINE plus a newline to entry.txt; return the path used."""
+    last_error = None
+    for folder in candidate_dirs():
+        try:
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, "entry.txt")
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(LINE + "\n")
+            return path
+        except OSError as error:
+            last_error = error
+            continue
+    raise last_error
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
